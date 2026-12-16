@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Close inventory database connections after their transaction contexts, including exceptional exits, to release SQLite file handles on Windows.
+- Add regression coverage for deterministic connection cleanup, commit and rollback.
+
 ## 0.8 — initial public source release
 
 - Added burst/scene similarity with rotation and framing tolerance for related filename or capture-time sequences.

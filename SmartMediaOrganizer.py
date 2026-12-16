@@ -53,24 +53,36 @@ CREATE TABLE IF NOT EXISTS errors(run_id INTEGER, path TEXT, message TEXT);
 class Cancelled(Exception):
     pass
 
+class ClosingConnection(sqlite3.Connection):
+    """Commit or roll back the transaction, then release the database file."""
+    def __exit__(self, exc_type, exc, traceback):
+        try:
+            return super().__exit__(exc_type, exc, traceback)
+        finally:
+            self.close()
+
 def connect(db_path=DB_PATH):
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path), timeout=30)
-    conn.row_factory = sqlite3.Row
-    conn.execute('PRAGMA journal_mode=WAL')
-    conn.executescript(SCHEMA)
-    cols={row[1] for row in conn.execute('PRAGMA table_info(runs)')}
-    if 'hash_done' not in cols:
-        conn.execute('ALTER TABLE runs ADD COLUMN hash_done INTEGER DEFAULT 1')
-    cols={row[1] for row in conn.execute('PRAGMA table_info(files)')}
-    if 'screen_reason' not in cols:
-        conn.execute("ALTER TABLE files ADD COLUMN screen_reason TEXT DEFAULT ''")
-        conn.executemany('UPDATE files SET screen_reason=? WHERE run_id=? AND path=?',
-            ((screenshot_reason(row['path'],row['kind']),row['run_id'],row['path'])
-             for row in conn.execute('SELECT run_id,path,kind FROM files').fetchall()))
-    conn.commit()
-    return conn
+    conn = sqlite3.connect(str(db_path), timeout=30, factory=ClosingConnection)
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA journal_mode=WAL')
+        conn.executescript(SCHEMA)
+        cols={row[1] for row in conn.execute('PRAGMA table_info(runs)')}
+        if 'hash_done' not in cols:
+            conn.execute('ALTER TABLE runs ADD COLUMN hash_done INTEGER DEFAULT 1')
+        cols={row[1] for row in conn.execute('PRAGMA table_info(files)')}
+        if 'screen_reason' not in cols:
+            conn.execute("ALTER TABLE files ADD COLUMN screen_reason TEXT DEFAULT ''")
+            conn.executemany('UPDATE files SET screen_reason=? WHERE run_id=? AND path=?',
+                ((screenshot_reason(row['path'],row['kind']),row['run_id'],row['path'])
+                 for row in conn.execute('SELECT run_id,path,kind FROM files').fetchall()))
+        conn.commit()
+        return conn
+    except BaseException:
+        conn.close()
+        raise
 
 def human(n):
     for unit in ('B','KB','MB','GB','TB','PB'):

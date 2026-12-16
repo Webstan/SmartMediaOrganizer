@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import sqlite3
 import tempfile
 import threading
 from pathlib import Path
@@ -21,6 +22,36 @@ def run_tests():
         }
         for p,content in originals.items(): p.write_bytes(content)
         database=base/'index.sqlite3'
+        # A SQLite transaction context normally does not close its connection.
+        # Explicitly verify close, commit and rollback on every platform.
+        with connect(database) as db:
+            db.execute('CREATE TABLE close_test(value INTEGER)')
+            db.execute('INSERT INTO close_test VALUES (1)')
+        try:
+            db.execute('SELECT 1')
+        except sqlite3.ProgrammingError:
+            pass
+        else:
+            raise AssertionError('Connection remained open after context exit')
+        try:
+            with connect(database) as db:
+                db.execute('INSERT INTO close_test VALUES (2)')
+                raise ValueError('rollback test')
+        except ValueError:
+            pass
+        try:
+            db.execute('SELECT 1')
+        except sqlite3.ProgrammingError:
+            pass
+        else:
+            raise AssertionError('Connection remained open after exceptional exit')
+        with connect(database) as db:
+            assert [r[0] for r in db.execute('SELECT value FROM close_test')]==[1]
+            db.execute('DROP TABLE close_test')
+        # All handles must be released for Windows to rename the database.
+        renamed=database.with_suffix('.renamed')
+        database.rename(renamed)
+        renamed.rename(database)
         events=[]
         run=scan([root,nested],database,progress=events.append,use_metadata=False,do_hash=True)
         with connect(database) as db:
