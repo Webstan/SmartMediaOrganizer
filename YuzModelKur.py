@@ -3,6 +3,7 @@
 import hashlib
 import os
 import sys
+import uuid
 import urllib.request
 from pathlib import Path
 from SmartMediaOrganizer import DATA_DIR
@@ -24,33 +25,41 @@ def paths():
     return [MODEL_DIR/m[1] for m in MODELS]
 def verify_all():
     return all(verify(MODEL_DIR/name,size,digest) for _,name,size,digest in MODELS)
-def install():
+def install(progress=print,cancel=None):
+    def check_cancel():
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError('Model kurulumu durduruldu.')
     MODEL_DIR.mkdir(parents=True,exist_ok=True)
     for folder,name,size,digest in MODELS:
+        check_cancel()
         dst=MODEL_DIR/name
-        if verify(dst,size,digest):print(name,'doğrulandı.');continue
-        temp=dst.with_suffix('.part')
+        if verify(dst,size,digest):progress(f'{name} doğrulandı.');continue
+        temp=dst.with_name(f'{name}.{uuid.uuid4().hex}.part')
         urls=[
             f'https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/{folder}/{name}',
             f'https://huggingface.co/opencv/opencv_zoo/resolve/main/models/{folder}/{name}',
         ]
         for url in urls:
             try:
-                print('İndiriliyor:',name,flush=True)
+                check_cancel()
+                progress(f'İndiriliyor: {name}')
                 n=0;h=hashlib.sha256()
                 with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'SmartMediaOrganizer/0.7'}),timeout=60) as response, open(temp,'wb') as f:
                     while True:
+                        check_cancel()
                         b=response.read(1024*1024)
                         if not b:break
                         n+=len(b)
                         if n>size:raise ValueError('Model beklenenden büyük.')
                         f.write(b);h.update(b)
                 if n!=size or h.hexdigest()!=digest:raise ValueError('Model SHA-256 doğrulaması başarısız.')
-                os.replace(temp,dst);print('Model doğrulandı:',name);break
+                check_cancel()
+                os.replace(temp,dst);progress(f'Model doğrulandı: {name}');break
             except Exception as e:
-                print('İndirme başarısız:',e)
                 try:temp.unlink(missing_ok=True)
                 except OSError:pass
+                if isinstance(e,InterruptedError):raise
+                progress(f'İndirme başarısız: {e}')
         else:raise RuntimeError('Model indirilemedi; bağlantıyı kontrol edin.')
 if __name__=='__main__':
     try:install();print('Yüz modelleri hazır.')

@@ -484,7 +484,7 @@ def export_report(result,selected,filename):
 def launch():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
-    app=tk.Tk();app.title('Smart Media Organizer | Benzer fotoğraflar ve belgeler • v0.8')
+    app=tk.Tk();app.title('Smart Media Organizer | Benzer fotoğraflar ve belgeler • v0.9')
     app.geometry('1340x850');app.minsize(900,650);app.configure(bg='#f2f5f8')
     if Image is None:
         messagebox.showerror('Fotoğraf analizi','Pillow kurulu değil. PILLOW_KUR.bat dosyasını çalıştırıp tekrar deneyin.');app.destroy();return

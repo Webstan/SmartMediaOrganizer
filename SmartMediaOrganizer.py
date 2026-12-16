@@ -20,7 +20,7 @@ from pathlib import Path
 IMAGE_EXT = {'.jpg','.jpeg','.png','.webp','.heic','.heif','.bmp','.tif','.tiff','.gif','.dng','.raw','.cr2','.cr3','.nef','.arw','.orf','.raf','.rw2','.avif'}
 VIDEO_EXT = {'.mp4','.mov','.avi','.mkv','.m4v','.wmv','.mts','.m2ts','.3gp','.mpg','.mpeg','.webm','.vob','.flv','.ts','.mxf'}
 APP_NAME = 'Smart Media Organizer'
-VERSION = '0.8'
+VERSION = '0.9'
 QUARANTINE_DIR = "SmartMediaOrganizer_SS_Karantina"
 VIDEO_QUARANTINE_DIR = "VIDEO_KOPYA_KARANTINA"
 PHOTO_QUARANTINE_DIR = "FOTO_BENZER_KARANTINA"
@@ -422,6 +422,32 @@ def open_file(path):
     elif sys.platform=='darwin': subprocess.Popen(['open',path])
     else: subprocess.Popen(['xdg-open',path])
 
+def tool_command(tool):
+    """Use the executable itself for frozen builds and Python for source runs."""
+    scripts = {
+        'flatten': ('Duzlestir.py',),
+        'separate': ('Duzlestir.py', '--ayir'),
+        'video': ('VideoKopya.py',),
+        'photo': ('FotoBenzer.py',),
+        'faces': ('YuzKisiler.py',),
+    }
+    if tool not in scripts:
+        raise ValueError(f'Unknown tool: {tool}')
+    if getattr(sys, 'frozen', False):
+        return [sys.executable, '--tool', tool]
+    script, *args = scripts[tool]
+    return [sys.executable, str(Path(__file__).with_name(script)), *args]
+
+
+def launch_tool(tool):
+    env = None
+    if getattr(sys, 'frozen', False):
+        # Child tools may outlive the inventory window, so they require their
+        # own unpacked runtime rather than reusing its temporary files.
+        env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT='1')
+    return subprocess.Popen(tool_command(tool), env=env)
+
+
 def launch():
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
@@ -438,12 +464,15 @@ def launch():
     style.configure('Treeview',rowheight=30,font=('Segoe UI',9),background='white',fieldbackground='white',foreground='#24354a')
     style.configure('Treeview.Heading',font=('Segoe UI',9,'bold'),background='#dde5ec')
     style.configure('TCheckbutton',background='#f2f5f8',font=('Segoe UI',10))
+    def open_tool(tool):
+        try: launch_tool(tool)
+        except OSError as exc: messagebox.showerror(APP_NAME, str(exc), parent=app)
     header=tk.Frame(app,bg='#142a40',padx=22,pady=18); header.pack(fill='x')
-    ttk.Button(header,text='Kişiler / yüzler',command=lambda:subprocess.Popen([sys.executable,str(Path(__file__).with_name('YuzKisiler.py'))])).pack(side='right',padx=5)
-    ttk.Button(header,text='Benzer fotoğraflar',command=lambda:subprocess.Popen([sys.executable,str(Path(__file__).with_name('FotoBenzer.py'))])).pack(side='right',padx=5)
-    ttk.Button(header,text='Video kopyaları',command=lambda:subprocess.Popen([sys.executable,str(Path(__file__).with_name('VideoKopya.py'))])).pack(side='right',padx=5)
-    ttk.Button(header,text='Fotoğraf / video ayır',command=lambda:subprocess.Popen([sys.executable,str(Path(__file__).with_name('Duzlestir.py')),'--ayir'])).pack(side='right',padx=5)
-    ttk.Button(header,text='Tek klasöre topla',command=lambda:subprocess.Popen([sys.executable,str(Path(__file__).with_name('Duzlestir.py'))])).pack(side='right')
+    ttk.Button(header,text='Kişiler / yüzler',command=lambda:open_tool('faces')).pack(side='right',padx=5)
+    ttk.Button(header,text='Benzer fotoğraflar',command=lambda:open_tool('photo')).pack(side='right',padx=5)
+    ttk.Button(header,text='Video kopyaları',command=lambda:open_tool('video')).pack(side='right',padx=5)
+    ttk.Button(header,text='Fotoğraf / video ayır',command=lambda:open_tool('separate')).pack(side='right',padx=5)
+    ttk.Button(header,text='Tek klasöre topla',command=lambda:open_tool('flatten')).pack(side='right')
     tk.Label(header,text='SMART MEDIA ORGANIZER',bg='#142a40',fg='#ffffff',font=('Segoe UI',17,'bold')).pack(anchor='w')
     tk.Label(header,text='Yerel arşiv envanteri ve birebir kopya analizi  •  Kaynak dosyalar değiştirilmez',bg='#142a40',fg='#bfd3e1',font=('Segoe UI',10)).pack(anchor='w',pady=(3,0))
     body=ttk.Frame(app,padding=(18,12)); body.pack(fill='both',expand=True)

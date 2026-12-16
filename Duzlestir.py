@@ -297,7 +297,7 @@ def launch(separate=False):
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
     app=tk.Tk()
-    app.title('Smart Media Organizer | '+('Fotoğraf ve video ayır' if separate else 'Tek klasöre topla')+' • v0.4')
+    app.title('Smart Media Organizer | '+('Fotoğraf ve video ayır' if separate else 'Tek klasöre topla')+' • v0.9')
     app.geometry('1140x700'); app.minsize(760,540)
     app.configure(bg='#f2f5f8')
     style=ttk.Style(app); style.theme_use('clam')

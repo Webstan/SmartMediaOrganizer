@@ -1,3 +1,22 @@
+SMART MEDIA ORGANIZER — v0.9 WINDOWS TAŞINABİLİR SÜRÜM
+
+1. GitHub Actions bölümündeki başarılı Windows Portable Build çalışmasından
+   SmartMediaOrganizer-v0.9-Windows-x64 paketini indirin ve ZIP'i açın.
+2. SmartMediaOrganizer.exe dosyasına çift tıklayın. Python kurulumu gerekmez.
+   Yönetici olarak çalıştırmayın. Program imzalı değildir; sadece resmi
+   GitHub deposundaki paketi kullanın ve SHA256SUMS.txt değerini kontrol edin.
+3. Ana pencereden tek klasöre toplama, fotoğraf/video ayırma, video kopyaları,
+   benzer fotoğraflar, belge ve ekran görüntüsü adayları ile yüz gruplama
+   işlemlerine geçin.
+4. Yüzleri kullanacaksanız "Kişiler / yüzler" penceresinde
+   "Yüz modellerini hazırla" düğmesini kullanın. İlk seferde yaklaşık 39 MB
+   model indirilir; kişisel fotoğraf gönderilmez. Modeller ve indeksler
+   yerel uygulama veri klasöründe kalır. Sonraki kullanımda internet gerekmez.
+5. Önce küçük bir yedek arşiv ile deneyin. Dosya taşıma/silme işlemlerinden
+   önce adayları inceleyin. Önemli arşivinizin tek kopyasıyla test etmeyin.
+
+Aşağıdaki BAT dosyası talimatları Python kaynak sürümü içindir.
+
 SMART MEDIA ORGANIZER — v0.8
 YENİ: SERİ ÇEKİM / SAHNE BENZERLİĞİ VE BELGE ADAYLARI
 

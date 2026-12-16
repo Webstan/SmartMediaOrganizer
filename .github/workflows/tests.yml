@@ -25,3 +25,4 @@ jobs:
       - run: python test_foto_benzer.py
       - run: python test_yuz_kisiler.py
       - run: python test_sahne_belge.py
+      - run: python test_portable.py

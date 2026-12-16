@@ -273,7 +273,7 @@ def export_plan(plan,path):
 def launch():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox,simpledialog
-    app=tk.Tk(); app.title('Smart Media Organizer | Video kopya temizliği • v0.5')
+    app=tk.Tk(); app.title('Smart Media Organizer | Video kopya temizliği • v0.9')
     app.geometry('1100x680'); app.minsize(780,520); app.configure(bg='#f2f5f8')
     style=ttk.Style(app); style.theme_use('clam')
     style.configure('TFrame',background='#f2f5f8')

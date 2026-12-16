@@ -19,7 +19,7 @@ from SmartMediaOrganizer import (DATA_DIR,media_kind,QUARANTINE_DIR,VIDEO_QUARAN
     PHOTO_QUARANTINE_DIR,FACE_OUTPUT_DIR,is_link_or_junction,human,open_file,clean_csv)
 from Duzlestir import absolute,within
 from VideoKopya import signature,valid_file,check_cancel
-from YuzModelKur import paths,verify_all
+from YuzModelKur import paths,verify_all,install
 try:
     import numpy as np
     from PIL import Image,ImageOps,ImageTk,ImageDraw
@@ -58,7 +58,7 @@ class FaceEngine:
     def __init__(self):
         if np is None or Image is None or cv2 is None or not hasattr(cv2,'FaceDetectorYN') or not hasattr(cv2,'FaceRecognizerSF'):
             raise RuntimeError('Yüz bileşenleri kurulu değil. YUZ_KUR.bat dosyasını çalıştırın.')
-        if not verify_all():raise RuntimeError('Yüz modelleri eksik veya bozuk. YUZ_KUR.bat dosyasını çalıştırın.')
+        if not verify_all():raise RuntimeError('Yüz modelleri eksik veya bozuk. Yüz modellerini hazırla düğmesini kullanın.')
         detector,recognizer=paths()
         self.det=cv2.FaceDetectorYN.create(str(detector),'',(320,320),.86,.3,5000)
         self.rec=cv2.FaceRecognizerSF.create(str(recognizer),'')
@@ -307,10 +307,10 @@ def export_csv(groups,filename):
 def launch():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox,simpledialog
-    app=tk.Tk();app.title('Smart Media Organizer | Kişiler ve yüzler • v0.7')
+    app=tk.Tk();app.title('Smart Media Organizer | Kişiler ve yüzler • v0.9')
     app.geometry('1280x820');app.minsize(900,620);app.configure(bg='#f2f5f8')
     if Image is None or cv2 is None:
-        messagebox.showinfo('Yüz tanıma','Önce YUZ_KUR.bat dosyasını çalıştırın.');app.destroy();return
+        messagebox.showinfo('Yüz tanıma','Yüz analiz bileşenleri eksik. Python kaynak sürümünde YUZ_KUR.bat çalıştırın; EXE sürümündeyseniz paketi tekrar indirin.');app.destroy();return
     style=ttk.Style(app);style.theme_use('clam')
     style.configure('TFrame',background='#f2f5f8')
     style.configure('TLabel',background='#f2f5f8',foreground='#25354a',font=('Segoe UI',10))
@@ -341,9 +341,20 @@ def launch():
             except InterruptedError:messages.put(('cancel',None))
             except Exception as e:messages.put(('error',str(e)))
         threading.Thread(target=work,daemon=True).start()
+    def prepare_models():
+        if not messagebox.askyesno('Yüz modellerini hazırla',
+            'Resmi OpenCV yüz modelleri ilk kullanımda yaklaşık 39 MB indirilecektir.\n'
+            'Fotoğraflarınız gönderilmez. Modeller SHA-256 ile doğrulanır. Devam edilsin mi?', parent=app):
+            return
+        status.set('Yüz modelleri hazırlanıyor…')
+        task('models',lambda cancel:install(lambda msg:messages.put(('model_status',msg)),cancel))
+    setup_btn=ttk.Button(top,text='Yüz modellerini hazırla',command=prepare_models)
+    setup_btn.place(relx=1.0,rely=0.5,anchor='e',x=-10)
     def scan():
         path=source.get().strip()
         if not path:messagebox.showinfo('Yüz tanıma','Önce kaynak klasörü seçin.');return
+        if not all(p.is_file() for p in paths()):
+            messagebox.showinfo('Yüz tanıma','Önce Yüz modellerini hazırla düğmesine tıklayın.');return
         state['result']=None;state['groups']=[];refresh_groups()
         selected=preset.get();status.set('Yüz taraması başlıyor. İlk tarama uzun sürebilir…')
         def work(cancel):
@@ -480,7 +491,7 @@ def launch():
         show_group()
     def controls_state():
         busy=state['busy'];ready=bool(state['result'])
-        for w in (entry,choose_btn,scan_btn,unnamed_check,suggested_check):w.configure(state='disabled' if busy else 'normal')
+        for w in (entry,choose_btn,scan_btn,setup_btn,unnamed_check,suggested_check):w.configure(state='disabled' if busy else 'normal')
         for w in (preset_box,mode_box):w.configure(state='disabled' if busy else 'readonly')
         for w in (regroup_btn,csv_btn,export_btn):w.configure(state='normal' if ready and not busy else 'disabled')
         for w in (name_btn,split_btn):w.configure(state='normal' if ready and state['group'] and not busy else 'disabled')
@@ -506,7 +517,8 @@ def launch():
         while True:
             try:kind,data=messages.get_nowait()
             except queue.Empty:break
-            if kind=='progress':
+            if kind=='model_status':status.set(data)
+            elif kind=='progress':
                 if data['stage']=='Yüz analizi':status.set(f'{data["photos"]:,} fotoğraf • {data["faces"]:,} yüz • {data["cached"]:,} önbellek • {data["errors"]:,} hata')
                 else:
                     bar.configure(maximum=max(1,data.get('total',1)),value=data.get('done',0));status.set(f'Kişi grupları: {data.get("done",0):,} / {data.get("total",0):,}')
@@ -522,6 +534,8 @@ def launch():
                 elif kind=='export':
                     state['output']=data['folder'];status.set(f'{data["created"]:,} yeni fotoğraf girdisi • {data["skipped"]:,} zaten mevcut • {len(data["failed"]):,} hata')
                     messagebox.showinfo('Kişi klasörleri',status.get()+'\n'+data['folder']+'\n'+'\n'.join(f'{x["path"]}: {x["error"]}' for x in data['failed'][:5]))
+                elif kind=='models':
+                    status.set('Yüz modelleri hazır. Yüzleri tara düğmesiyle başlayabilirsiniz.')
                 elif kind=='cancel':status.set('İşlem durduruldu.')
                 else:status.set('İşlem tamamlanamadı.');messagebox.showerror('Yüz tanıma',data)
                 controls_state()

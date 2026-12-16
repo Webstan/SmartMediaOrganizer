@@ -1,6 +1,6 @@
 # Smart Media Organizer
 
-**Version 0.8 · Windows desktop · Python · Local-first**
+**Version 0.9 · Windows desktop · Python · Local-first**
 
 Smart Media Organizer helps organize large personal photo and video archives without uploading media to a cloud service. It provides a sequence of focused, reviewable tools: inventory, folder flattening, separation by media type, duplicate detection, photo similarity, document candidates, and optional local face grouping.
 
@@ -19,7 +19,15 @@ Smart Media Organizer helps organize large personal photo and video archives wit
 | Local face grouping | Optional YuNet/SFace models suggest person clusters; manually assign names and create per-person folders. |
 | Recovery | Quarantine operations use local recovery records. Video duplicates can be permanently removed only after an additional verification and explicit confirmation. |
 
-## Getting started on Windows
+## Windows portable edition (64-bit)
+
+The Windows Portable Build workflow produces a self-contained executable with Python, Pillow, NumPy, OpenCV and Tkinter included. Download the latest successful **SmartMediaOrganizer-v0.9-Windows-x64** artifact from [Actions](https://github.com/Webstan/SmartMediaOrganizer/actions/workflows/windows-build.yml) while signed in to GitHub. Extract the ZIP and double-click `SmartMediaOrganizer.exe`. All tools open from the main window. You do not need to install Python. Keep the included license and checksum files with the distribution.
+
+For face grouping, open **Kişiler / yüzler** and click **Yüz modellerini hazırla** once. About 39 MB of verified model files are downloaded locally; no photos are uploaded. If the models are already installed in the local app data directory, they are reused. The executable is not code-signed; Windows may show an unknown-publisher warning. Only use a package from this repository and check the included SHA-256 checksum. Administrator privileges are not required.
+
+This is a test build until it has been exercised with a small backed-up Windows archive. The app stores indexes and downloaded models in local app data, not inside the executable. Do not run on your only copy of an archive.
+
+## Getting started from Python source on Windows
 
 1. Download this repository as a ZIP (Code → Download ZIP) and extract it.
 2. Install Python 3.10 or newer with Tkinter.
@@ -78,6 +86,7 @@ python test_video_kopya.py
 python test_foto_benzer.py
 python test_yuz_kisiler.py
 python test_sahne_belge.py
+python test_portable.py
 ```
 
 The tests cover file operations, no-overwrite rules, recovery, exact matches, synthetic image similarity, sample face embeddings and folder export. Live Windows UI and real face-model inference are not covered by those tests.

@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.9 — Windows portable preview
 
+- Add a single Windows executable, independent tool dispatch, bundled dependencies, application icon, in-app verified face-model setup, and a Windows build workflow.
+- Add packaged-runtime smoke checks for all six tool windows and source routing tests.
 - Close inventory database connections after their transaction contexts, including exceptional exits, to release SQLite file handles on Windows.
 - Add regression coverage for deterministic connection cleanup, commit and rollback.
 
