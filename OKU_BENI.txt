@@ -1,0 +1,365 @@
+SMART MEDIA ORGANIZER — v0.8
+YENİ: SERİ ÇEKİM / SAHNE BENZERLİĞİ VE BELGE ADAYLARI
+
+BENZER SAHNELER
+1. FOTO_BENZER.bat çalıştırın, FOTOGRAFLAR klasörünü seçin.
+2. Hassasiyeti "Seri/Sahne" olarak seçin ve taramayı başlatın.
+3. Bu sürümde yeni görsel özellikler (renk histogramı, küçük renk
+   yerleşimi, merkez kadrajı ve varsa EXIF çekim zamanı) hesaplanır.
+   v0.6/v0.7 önbelleği bir defa güncellenir; sonraki taramalar tekrar kullanır.
+4. Benzer fotoğraf gruplarını inceleyin. "Benzer fazlaları işaretle"
+   yalnızca önerilen dışındaki adayları işaretler; karantina ayrıca onaylanır.
+
+Seri/Sahne modu standart pHash/dHash karşılaştırmasının yanı sıra
+MM (61), MM (60), IMG_1234 gibi ardışık fotoğraf isimleriyle yakın
+EXIF tarihlerini aday seçmek için kullanır. Adaylar renk ve kadraj
+yerleşimi karşılaştırılırken 90/180/270 derece dönmeler ve küçük merkez
+kadraj farklılıkları dikkate alınır. Aynı sahnenin farklı pozlarını
+yakalamaya çalışır. Dosya adı ya da tarih tek başına eşleşme sayılmaz.
+Bu bir AI semantik modeli değildir; tamamen farklı kadraj/ışık/pozlar
+gruba girmeyebilir, benzer arka planlar yanlış gruplandırılabilir.
+Birbirine zincirlenen kareler bir grupta toplanabilir; önemli aile
+fotoğraflarını taşımadan önce inceleyin.
+
+BELGE FOTOĞRAFLARI
+- Tarama sonunda "Belge adayları" görünümü ve "Belge adaylarını işaretle"
+  düğmesi kullanılabilir. Belgeler normal benzer fotoğraf gruplarından
+  farklı olarak tek başına aday olabilir.
+- Dosya adı ipuçlarına (belge, scan, fatura, dekont, makbuz, receipt gibi)
+  ve açık/nötr sayfa üzerinde çok sayıda yazı benzeri koyu satırın
+  düzenine bakılır. Bu ilk sürüm OCR ile metin okumaz; bazı belgeler
+  bulunmayabilir ve normal görüntüler yanlış aday olabilir.
+- Her adayın belge gerekçesi önizlemede ve CSV raporunda bulunur.
+- Tüm adayları işaretleyebilir, önemli belgelerin işaretini kaldırabilir,
+  tek tek inceleyebilirsiniz.
+- İşaretlileri karantinaya al düğmesinden onay verilince seçili
+  fotoğraflar yerel karantinaya taşınır. Belge adayı için önce aynı
+  belgenin ikinci bir kopyasının bulunması gerekmez.
+- Özellikle kimlik, resmi evrak, fatura, dekont ve garanti belgelerinin
+  önemli olabileceğini unutmayın. Kalıcı silme otomatik yapılmaz;
+  karantinayı kontrol edip uygun olanları Windows üzerinden silebilirsiniz.
+- Karantina ve geri yükleme önceki sürümlerle aynı şekilde çalışır.
+
+SMART MEDIA ORGANIZER — v0.7
+YENİ: YÜZ GRUPLAMA VE KİŞİ KLASÖRLERİ
+
+İLK KURULUM
+1. Önceki sürümü kapatın. Yeni ZIP'i ayrı klasöre çıkartın.
+2. YUZ_KUR.bat dosyasını bir kez çalıştırın. OpenCV 4.x, Pillow ve NumPy
+   ile resmi YuNet/SFace ONNX modelleri kurulur. İnternet ilk kurulumda
+   gerekir. Yalnızca yazılım ve model dosyaları indirilir, fotoğraflar
+   gönderilmez. Model SHA-256 değerleri kurulumda ve yüklemede doğrulanır.
+3. YUZ_KISILER.bat dosyasını çalıştırın.
+4. FOTOGRAFLAR klasörünü seçin. Dengeli eşik ile Yüzleri tara deyin.
+   İlk yüz analizi çok sayıda fotoğrafta uzun sürebilir. Sonraki taramalar
+   değişmemiş fotoğrafların yerel yüz özelliklerini tekrar kullanır.
+
+KİŞİ GRUPLARI
+- Sonuçlar bir kimlik tespiti garantisi değil, benzer yüz kümeleridir.
+  Yaş değişimi, bulanıklık, küçük yüz, ışık, bakış açısı, benzer yüzler
+  ve grup fotoğrafları nedeniyle yanlış birleştirme veya bölünme olabilir.
+- Sol listeden bir grup seçin. Sağda yüz kırpımı, fotoğraf ve yüz satırları
+  bulunur. Satıra çift tıklayarak orijinal fotoğrafı açabilirsiniz.
+- Grubu isimlendir / onayla ile incelediğiniz kişi grubuna ad verin.
+  Seçili yüzlere farklı isim ver ile hatalı bir alt üyeyi ayırabilirsiniz.
+  Aynı isimli elle doğrulanmış yüzler bir araya getirilir.
+- Kişi ismi yalnızca kullanıcının adlandırmasıdır. Yeni benzer yüzler
+  otomatik öneri olarak gelebilir, tekrar onaylanmalıdır.
+- Eşiği değiştirip Grupları yenile ile görüntüleri yeniden açmadan
+  eşleşme kümeleri yeniden hesaplanabilir.
+- İndeks ve manuel kişi adları Windows'ta
+  %LOCALAPPDATA%\SmartMediaOrganizerace_index.sqlite3 altında saklanır.
+  Bu yerel veritabanı biyometrik yüz özetleri, fotoğraf yolları, yüz
+  kutuları ve kişi adları içerir. Özel veridir: başka kişilerle paylaşmayın.
+  Sıfırlamak isterseniz program kapalıyken bu veritabanını ve varsa
+  yanındaki -wal/-shm dosyalarını kendiniz kaldırabilirsiniz. Bu işlem
+  yüz etiketlerini ve önbelleği temizler, fotoğrafları değiştirmez.
+- Model dosyaları %LOCALAPPDATA%\SmartMediaOrganizerace_models altında
+  saklanır. Resmi model kaynağı:
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+  OpenCV API: https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html
+
+KİŞİ KLASÖRLERİ
+- İsimlendirdiğiniz grupların klasörleri FOTOGRAFLAR/SMO_KISILER altında
+  kişi adına göre oluşturulur. Varsayılan olarak yalnızca manuel etiketli
+  yüzleri içerir. "İsimsiz grupları da ekle" seçeneği numaralı aday
+  kişi klasörlerini, "Onaylanmamış yüz önerilerini de ekle" seçeneği
+  önerilmiş ancak elle doğrulanmamış yüzleri dahil eder.
+- Aynı fotoğrafta iki kişi varsa o fotoğraf iki kişinin klasöründe yer alır.
+- Sabit bağlantı: aynı disk/dosya sistemi destekliyorsa, yeni dosya
+  girdisi orijinal fotoğrafın verisini paylaşır; tam yeni kopya oluşturmaz.
+  Bağlantılardan birindeki düzenleme diğer bağlantıları da etkileyebilir.
+  Bu yüzden bu klasörleri inceleme ve arşiv tarama için kullanın.
+  Desteklenmiyorsa program otomatik olarak büyük kopya üretmez; Kopyala
+  yöntemini seçin.
+- Kopyala: bağımsız dosya oluşturur ve ek disk alanı gerektirir.
+  Orijinal fotoğraflar her iki yöntemde de yerinde kalır.
+- Klasör ve dosya adlarında çakışma kontrolü vardır. Her işlem sonrası
+  _smo_klasorleme.jsonl kayıt dosyası tutulur. Tekrar çalıştırıldığında
+  önceki aynı bağlantılar/kopyalar tekrar oluşturulmaz.
+- Eski kişi klasörlerinden fotoğraf otomatik silinmez. Bir adlandırmayı
+  sonradan değiştirirseniz eski klasörlerdeki girdileri kendiniz kontrol
+  edin. İsimsiz grup numaraları yeni grup hesaplamasında değişebilir.
+  Önce kalıcı isim vermek en güvenli yöntemdir.
+- SMO_KISILER klasörü v0.7 tarama / düzleştirme / kopya temizleme
+  araçlarında atlanır. Önceki program sürümleri bu dizini tanımayabilir;
+  arşiv düzenlemesi için v0.7 kullanın.
+
+SMART MEDIA ORGANIZER — v0.6.1
+YENİ: BENZER FOTOĞRAFLARI TOPLU İŞARETLEME
+
+- FOTO_BENZER.bat dosyasını çalıştırın ve FOTOGRAFLAR klasörünü seçin.
+  v0.6 önbelleği kullanılır; değişmeyen dosyaların görsel analizi tekrar
+  yapılmaz. Taramayı tamamlayın.
+- "Benzer fazlaları işaretle" düğmesine basıp işaretleme onayı verin.
+  Her benzer grupta önerilen fotoğraf saklanır; diğerleri işaretlenir.
+  Örtüşen birebir gruplarda en az bir fotoğraf ayrıca koruma altında kalır.
+  İşaretleme, dosyayı taşımaz veya silmez.
+- Sol gruplar listesinde "İşaretli" sütunundan işaret sayısını kontrol edin.
+  Sağ listede "İşaret" hücresine tıklayarak seçimleri değiştirebilirsiniz.
+- Karantina için ayrı onay gereklidir; benzer fotoğraf eşleşmelerinde
+  gerçek fotoğraf farkı olabilir. Gözden geçirip istediğiniz işaretleri kaldırın.
+- Benzer grup bulunmadıysa "Geniş" hassasiyeti seçip "Grupları yenile" deyin.
+
+SMART MEDIA ORGANIZER — v0.6
+YENİ: BENZER FOTOĞRAF İNCELEME VE GÜVENLİ KOPYA TEMİZLİĞİ
+
+BAŞLATMA
+1. Önceki programı kapatın ve ZIP dosyasını ayrı klasöre çıkartın.
+2. FOTO_BENZER.bat ile benzer fotoğraf ekranını açın.
+3. Eğer Pillow kurulu değilse, PILLOW_KUR.bat çalıştırıp onay verin.
+   Bu yardımcı dosya Pillow ve isteğe bağlı hızlandırma için NumPy kurar;
+   ilk kurulum internet gerektirebilir. Elle: py -3 -m pip install Pillow numpy
+   Programın kendisi, tarama ve karşılaştırma sırasında internet kullanmaz.
+4. FOTOGRAFLAR klasörünü seçin; "Dengeli" hassasiyet ile taramayı başlatın.
+5. İlk taramada yerel fotoğraflar açılıp özet görüntü özellikleri hesaplanır.
+   İlerleyen taramalarda, dosya yolu/boyut/zaman/kimlik aynı kaldıysa
+   özellikler %LOCALAPPDATA%\SmartMediaOrganizer\photo_features.sqlite3
+   dosyasından yeniden kullanılır. Önbellek dosya yollarını içerir; orijinal
+   fotoğrafların bir kopyasını tutmaz.
+
+KARŞILAŞTIRMA
+- Birebir kopyalar, aynı boyuttaki adaylar arasında önce örnek, sonra tam
+  SHA-256 karşılaştırması yapılarak tespit edilir.
+- Benzer fotoğraflarda pHash ve dHash, küçük renk ve en-boy oranı kontrolü
+  birlikte kullanılır. Yeniden boyutlandırılmış veya sıkıştırılmış
+  fotoğrafları yakalamaya çalışır. Kırpma/döndürme/farklı açı, büyük
+  içerik farkı veya ardışık çekimlerin tamamı bulunamayabilir.
+- "Sıkı", "Dengeli", "Geniş" eşikleri değiştirilebilir. "Grupları yenile"
+  görüntüleri tekrar okumadan mevcut özelliklerden grupları yeniden kurar.
+- Benzer gruplar zincirleme eşleşebilir (A-B ve B-C yakın, A-C uzak olabilir).
+  Bu yüzden grup üyeleri birebir aynı kabul edilmez.
+- Çözünürlük ve göreli kenar keskinliği ile bir saklama önerisi hesaplanır;
+  bu, gerçek görüntü kalitesi/estetik kararının garantisi değildir.
+- Pillow'un okuyamadığı RAW/HEIC gibi dosyalar görsel gruplara katılmaz.
+  Bunlarda aynı boyut/içerik ile birebir kopya analizi yine yapılabilir.
+- Bu sürüm derin öğrenme modeli, yüz tanıma veya semantik fotoğraf
+  aramasını içermez.
+
+SEÇİM
+- "Birebir kopyalar" veya "Benzer fotoğraflar" görünümünü seçin.
+- Solda bir grup seçip sağdaki iki önizlemeyi ve çözünürlük/netliği inceleyin.
+- CTRL/SHIFT ile birden fazla fotoğraf seçebilir, "Seçili fotoğraf(lar)ı
+  işaretle / kaldır" ile seçimlerinizi belirleyebilirsiniz.
+- "Birebir fazlaları işaretle" sadece SHA-256 ile doğrulanmış ekstra
+  kopyaları toplu işaretler.
+- Benzer fotoğraflarda otomatik toplu silme yoktur. Grup bazında önerilen
+  dışındakileri işaretleyebilir veya tek tek kendiniz belirleyebilirsiniz.
+- Bir grubun bütün üyeleri işaretlenmişse işlem engellenir. Örtüşen
+  gruplar da kontrol edilir. Son kararı fotoğrafları gözden geçiren kullanıcı verir.
+- CSV raporu bütün birebir/benzer grupları ve işaretleri içerir.
+
+KARANTİNA
+- "İşaretlileri karantinaya al" ve ardından onayla, yalnızca seçilenleri
+  FOTOGRAFLAR/FOTO_BENZER_KARANTINA altında ayrı işlem klasörüne taşır.
+- Kaynak fotoğraf veya o grupta kalacak fotoğraf tarama sonrası değişmişse
+  işlem yapılmaz. Kaynak ve hedef aynı dosya sisteminde olmalıdır.
+- geri_yukleme.json ve durum.jsonl dosyalarını saklayın.
+- "Geri yükle" ile geri_yukleme.json dosyasını seçerek taşınan görüntüleri
+  eski konumlarına döndürebilirsiniz; mevcut dosyaların üzerine yazılmaz.
+- Kalıcı silme otomatik yapılmaz. Karantina, fiziksel disk alanını hemen
+  açmaz. İnceledikten sonra işlem klasörünü Windows üzerinden kendiniz
+  silebilirsiniz. Karantina klasörleri sonraki taramalarda atlanır.
+
+SMART MEDIA ORGANIZER — v0.5
+YENİ: AYNI BOYUTLU VİDEO KOPYALARINI BUL VE TEMİZLE
+
+1. Önceki sürümü kapatıp ZIP dosyasını ayrı bir klasöre çıkartın.
+2. VIDEO_KOPYA.bat dosyasını çalıştırın.
+3. VIDEOLAR klasörünü seçip Kopyaları bul butonuna basın.
+4. Sonuç listesindeki KORU ve KOPYA satırlarını inceleyin.
+5. Kopyaları karantinaya al butonuyla yalnızca doğrulanmış fazla kopyaları
+   karantinaya taşıyın. Her birebir içerik grubunda bir video kalır.
+6. İsterseniz, karantinada tutulan kopyaları geri yükleyebilirsiniz.
+7. Gerçekten disk alanı boşaltmak istiyorsanız Karantinadakileri kalıcı sil
+   butonuna basın. Doğru geri_yukleme.json kaydını seçin. SIL yazarak
+   onayladıktan sonra saklanacak video ve her karantina kopyası tam
+   SHA-256 değeri ile tekrar doğrulanır; sadece doğrulanan karantina
+   dosyaları kalıcı silinir. İşlem geri alınamaz.
+
+ALGORİTMA
+- İlk aşamada yalnızca video dosyaları taranır, aynı bayt boyutunda olanlar
+  aday yapılır. Sıfır baytlık bozuk/boş dosyalar kopya olarak işlenmez.
+- Adaylardan baş / orta / sondan 256 KB örnekler karşılaştırılır.
+- Örnekleri eşleşenler SHA-256 ile tamamı okunarak doğrulanır. Aynı boyutlu
+  ancak farklı içerik taşıyan dosyalar silinmez.
+- Birebir eşleşen gruptan numaralı kopya ekine sahip olmayan, daha kısa adlı
+  bir dosya öncelikle korunur; eşitlikte isim sırasına göre seçilir.
+- Hash analizi aynı boyut adayları ile sınırlıdır; eşleşen büyük videoları
+  doğrulamak disk hızına bağlı olarak zaman alabilir.
+- İşlem sonucunda VIDEO_KOPYA_KARANTINA altında ayrı bir işlem klasörü
+  bulunur. Geri yükleme kaydı geri_yukleme.json ve durum.jsonl saklanmalıdır.
+- Karantinaya alma aynı disk üzerinde gerçekleşir; fiziksel disk alanı
+  kalıcı silme yapılana kadar boşalmaz.
+- Korunacak dosya silme öncesinde yoksa veya değişmişse karantina kopyası
+  silinmez. Karantina dosyası değişmişse o da silinmez.
+- Aynı kopya grubunun dosyaları hard link veya sıkıştırma kullanıyorsa
+  kazanılan gerçek disk alanı dosya boyutlarının toplamından farklı olabilir.
+- Video karantina klasörleri yeni tarama ve düzleştirmelerde atlanır.
+- Tüm işlemler yerel bilgisayarda gerçekleştirilir.
+
+SMART MEDIA ORGANIZER — v0.4
+YENİ: FOTOĞRAF VE VİDEOLARI AYRI KLASÖRLERE TOPLA
+
+1. AYIR.bat dosyasına çift tıklayın.
+2. Önceden düzleştirdiğiniz TOPLANAN_MEDYA klasörünü (veya istediğiniz ana
+   medya klasörünü) seçin.
+3. Planı oluşturun ve yeni hedef adlarını kontrol edin.
+4. Fotoğraf ve videoları ayır butonuna basıp onaylayın.
+
+Seçilen klasör altında iki ayrı klasör oluşturulur:
+  FOTOGRAFLAR
+  VIDEOLAR
+Alt klasörlerde de medya varsa taranır; var olan FOTOGRAFLAR ve VIDEOLAR
+klasörleri tekrar girdi olarak taranmaz. İçlerindeki mevcut dosyalar
+korunur ve hedef ad çakışmaları dikkate alınır.
+İşlem uzantı temelli sınıflandırma yapar; dosyaların içeriğini okumaz.
+Aynı disk üzerinde taşıma yapılır; kopyalama ve kalıcı silme yoktur.
+Diğer dosyalar ve önceki düzleştirme kayıtları olduğu yerde kalır.
+Yeni ayırma işlem kaydı seçilen ana klasörde oluşturulur.
+İşlemi geri al ile bu yeni JSON planını seçerek geri alabilirsiniz;
+yanındaki sonuç JSONL kaydını saklayın. Eğer v0.3 düzleştirmesini de
+geri almak istiyorsanız önce v0.4 ayırma işlemini geri alın.
+
+BASLAT.bat: Envanter / kopya analizi / SS karantina.
+DUZLESTIR.bat: Medyayı tek klasöre toplama.
+AYIR.bat: Fotoğraf ve videoları iki ayrı klasöre toplama.
+
+SMART MEDIA ORGANIZER — v0.3
+YENİ: TÜM ALT KLASÖRLERDEKİ MEDYAYI TEK KLASÖRE TOPLA
+
+1. v0.2 açık ise kapatın.
+2. ZIP'i çıkarın; Python 3.10+ kullanılmalıdır.
+3. DUZLESTIR.bat dosyasını çift tıklayın. (Ana program: BASLAT.bat.)
+4. Arşivin en üst klasörünü seçin. Hedef varsayılan olarak kaynak
+   klasörün altındaki TOPLANAN_MEDYA'dır; dilerseniz aynı disk üzerinde
+   farklı bir hedef veya doğrudan kaynak klasörün kendisini seçin.
+5. "Planı oluştur" ile taşıma listesini hazırlayın. Bu aşamada dosyalara
+   yazılmaz, taşınmaz ve içerik hash'i hesaplanmaz.
+6. Listede yeni adları kontrol edin. Tam planı CSV olarak kaydedebilirsiniz.
+7. "Tek klasöre taşı" butonuna basıp onay verin.
+
+ÖRNEK
+  A/IMG_100.jpg (2 MB)      --> TOPLANAN_MEDYA/IMG_100.jpg
+  B/IMG_100.jpg (5 MB)      --> TOPLANAN_MEDYA/IMG_100_001.jpg
+  C/IMG_100.jpg (5 MB)      --> TOPLANAN_MEDYA/IMG_100_002.jpg
+
+Aynı isim ve aynı boyut olması iki dosyanın aynı olduğunu kanıtlamaz.
+Bu nedenle aynı isimli TÜM dosyalar benzersiz adla korunur; hiçbir
+fotoğraf/video otomatik silinmez. Hedefte mevcut adlar ve kaynakta zaten
+kullanılan _001 vb. isimler dikkate alınır; üzerine yazma yoktur.
+
+HIZ VE GÜVENLİK
+- Taşıma sadece aynı fiziksel dosya sistemi/ disk üzerinde yapılır.
+  276 GB dosyayı yeniden kopyalamaz; ek olarak 276 GB alan istemez.
+- Dosya türleri uzantılarına göre tanınır. Desteklenen fotoğraf ve video
+  uzantıları ana programdaki listeyle aynıdır.
+- Kaynak klasörlerin altındaki tüm düzenli medya dosyaları taranır.
+  Bağlantılar/junction/reparse noktaları ve karantina klasörleri atlanır.
+  Hedef alt klasör ise tekrar taranmaz.
+- Hedef kaynakla aynı klasör ise o klasördeki mevcut dosyalara dokunulmaz,
+  yalnızca alt klasörlerdeki belgeler toplanır.
+- Kaynak boş klasörler ve medya dışı dosyalar silinmez.
+- Planlama sonrası bir dosya değişmişse veya hedef adı dolmuşsa,
+  o dosya atlanır ve sonuç kaydında belirtilir.
+- Program durdurulabilir. Daha önce taşınan dosyalar hedefte kalır ve
+  geri yükleme kaydı sayesinde geri alınabilir.
+- İşlem öncesinde hedefte SMO_Duzlestirme_...json ve işlem sırasında
+  ..._sonuc.jsonl oluşturulur. Bu iki dosyayı silmeyin veya taşımayın.
+- "İşlemi geri al" ile hedefteki SMO_Duzlestirme_...json dosyasını seçin.
+  Program sadece işlemde taşınan/taşınmaya başlanmış dosyaları eski
+  yerlerine geri almayı dener. Mevcut kaynak dosyaların üzerine yazılmaz;
+  değişmiş dosyalar atlanır. Orijinal üst klasörler korunmalıdır.
+- Envanter/SS karantina aracı BASLAT.bat ile kullanılabilir.
+  Envanter, düzleştirme sonrasında yeniden taranmalıdır.
+
+ÖNCEKİ SÜRÜMÜN ÖZELLİKLERİ
+
+SMART MEDIA ORGANIZER — Envanter ve SS yönetimi
+Windows için yerel fotoğraf/video envanteri ve ekran görüntüsü aday yönetimi
+
+GÜNCELLEME
+- v0.1 açıksa önce taramayı durdurun ve programı kapatın.
+- v0.2 ZIP dosyasını ayrı bir klasöre çıkartın.
+- Python 3.10 veya üzeri kurulu olmalıdır.
+- BASLAT.bat dosyasına çift tıklayın.
+
+HIZLI TARAMA
+1. "Klasör ekle" ile arşivin ana klasörünü seçin. İç içe klasörler taranır.
+2. İlk taramada "Fotoğraflarda EXIF tarihini oku" ve "Birebir kopya (yavaş)"
+   kutularını işaretlemeden "Taramayı başlat" seçeneğine basın.
+3. Hızlı mod, medya dosyalarının adını, yolunu, boyutunu ve dosya zamanını
+   okur; medya içeriklerini SHA-256 ile taramaz. Kopya analizi ayrıca
+   işaretlenerek daha sonra yapılabilir.
+4. Hızlı tarama, 276 GB arşivin tamamını bayt bayt okumak zorunda değildir.
+   Gerçek hız dosya sayısı, disk, işletim sistemi ve erişim koşullarına bağlıdır.
+
+EKRAN GÖRÜNTÜLERİ (SS)
+- "Ekran görüntüsü adayları" görünümünü açın.
+- Screenshot, Screen Shot, SmartSelect, Ekran görüntüsü, SS + tarih vb.
+  dosya adları ve Screenshots/Ekran Görüntüleri gibi klasör adları kullanılır.
+- Bu isimlere sahip olmayan, tamamen yeniden adlandırılmış ekran görüntüleri
+  bulunamayabilir. İsim/klasör eşleşmesi kesin bir içerik doğrulaması değildir.
+- Görüntüleri liste ve önizleme ile kontrol edin. CSV raporu ile bütün
+  adayların listesini dışarı aktarabilirsiniz.
+- CTRL veya SHIFT ile birden fazla kayıt seçebilirsiniz.
+- "Seçili SS → karantina" yalnızca seçili adayları işler.
+- "Tüm SS adayları → karantina" tüm bulunan adayları işler (ekrandaki
+  2.000 kayıt sınırı veya arama filtresinden bağımsız).
+- Onay verdikten sonra AYNI disk üzerinde bir karantina üst klasörü seçin.
+  Program SmartMediaOrganizer_SS_Karantina altında ayrı bir işlem klasörü
+  oluşturur, dosyaları taşır ve işlemden ÖNCE geri_yukleme.json kaydı yazar.
+- İşlem sadece aynı dosya sistemi üzerinde yeniden adlandırma/taşıma
+  kullanır. Farklı disk, değişmiş kaynak ve diğer hatalarda dosyaya dokunmaz.
+- Her işlemde islem_sonucu.json (başarı/hata listesi) yazmaya çalışır.
+- Geri dönmek için "Karantinadan geri yükle" ile doğru geri_yukleme.json
+  belgesini seçin. Orijinal yol doluysa dosyanın üzerine yazılmaz.
+  Orijinal üst klasör silinmemiş olmalıdır. Geri yükleme sonrası tekrar tarayın.
+- Karantina fiziksel disk alanını hemen boşaltmaz. Dosyaları kontrol ettikten
+  sonra Windows Gezgini'nden uygun işlem klasörünü kendiniz silebilirsiniz.
+  Program kalıcı silme yapmaz, geri dönüşüm kutusunu boşaltmaz.
+- Karantina klasörü sonraki taramalarda atlanır.
+
+ÖNİZLEME VE EXIF (İSTEĞE BAĞLI)
+Python kurulumunuzla aynı Komut İstemi'nde:
+    py -3 -m pip install Pillow
+Eğer py komutu yoksa:
+    python -m pip install Pillow
+Pillow kurulmadıysa ana tarama ve kopya analizi çalışır; EXIF tarihi ve
+fotoğraf önizlemesi devre dışı kalır. Video varsayılan oynatıcıda açılır.
+
+GÜVENLİK VE SINIRLAR
+- Program internet bağlantısı kurmaz.
+- İlk tarama kaynak fotoğraf ve videolara yazmaz; karantina yalnızca
+  kullanıcı onayıyla hareket eder.
+- Veritabanı %LOCALAPPDATA%\SmartMediaOrganizer altında tutulur; yerel dosya
+  yolları içerebilir. v0.1 veritabanı otomatik olarak yeni şemaya uyarlanır.
+- SHA-256 eşleşmesi yalnızca aynı bayt içeriğine sahip dosyaları tespit eder.
+  Kırpılmış, sıkıştırılmış veya yeniden kodlanmış görseller dahil değildir.
+- Fotoğraflar için EXIF bulunamazsa; videolar için her zaman dosya değişiklik
+  tarihi kullanılır. Bu gerçek çekim tarihi olmayabilir.
+- Ekranda en fazla 2.000 kayıt gösterilir; CSV seçili türün tüm kayıtlarını
+  içerir. Filtre CSV'ye uygulanmaz.
+- Teorik disk kazanımı sadece hesaplanmış kopya analizi tamamlandıysa
+  görüntülenir; disk sıkıştırması veya hard link nedeniyle değişebilir.

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+# Local private indexes and exports
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+*.onnx
+*.part
+face_models/
+SmartMediaOrganizer_SS_Karantina/
+VIDEO_KOPYA_KARANTINA/
+FOTO_BENZER_KARANTINA/
+SMO_KISILER/
+TOPLANAN_MEDYA/
+FOTOGRAFLAR/
+VIDEOLAR/
+# User media and local manifests
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.heif
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.raw
+*.dng
+*.nef
+*.cr2
+*.cr3
+*.arw
+*.csv
+*.jsonl
+geri_yukleme.json
+SMO_Duzlestirme_*.json
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
